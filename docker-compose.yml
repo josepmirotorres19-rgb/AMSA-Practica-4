@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PROD: "true"
+      DB_USER: amsa
+      DB_PASSWORD: ${DB_PASSWORD:-amsa_local}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: amsa_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: amsa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-amsa_local}
+      POSTGRES_DB: amsa_db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U amsa -d amsa_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
