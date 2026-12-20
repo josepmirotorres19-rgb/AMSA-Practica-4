@@ -8,3 +8,5 @@ database.db
 .env
 Dockerfile
 .dockerignore
+documentation/
+docker-compose.yml
